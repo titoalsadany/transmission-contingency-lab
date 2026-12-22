@@ -30,13 +30,15 @@ My limits are voltage 0.95 to 1.05 pu and loading at most 100%. These are the wo
 | Case | NEPLAN | Python |
 |---|---|---|
 | Base case, all bus voltages and branch terminals | Numerical export | Agrees to 1.2 × 10⁻¹⁰ pu voltage |
-| Peak load, T2_A out, original and 400 MVA | Values read from the diagram | Agrees after rounding |
+| Peak load, T2_A out, original and 400 MVA | [Transformer results](results/neplan_t2_outage.csv) | Agrees to within 0.001 kW and 0.0001 A |
 | Original network, 27 outage and 3 intact cases | Not run | pandapower |
 | Reinforcement options, 240 cases | Not run | pandapower, checked against a second solver in the tests |
 
-This is the NEPLAN model with T2_A out and T1_A at 400 MVA:
+NEPLAN with T2_A out at peak load. Left: T1_A at 250 MVA, overloaded and with low voltage at LV_B. Right: T1_A at 400 MVA.
 
-![NEPLAN model](images/neplan-400mva-diagram.webp)
+<img src="images/neplan-t2-outage-250mva.webp" width="400" alt="NEPLAN, T1_A at 250 MVA: 122.97% loading, 91.838% voltage"> <img src="images/neplan-t2-outage-400mva.webp" width="400" alt="NEPLAN, T1_A at 400 MVA: 74.26% loading, 95.270% voltage">
+
+[Full NEPLAN diagram, 400 MVA case](images/neplan-400mva-diagram.webp)
 
 ## Run it
 

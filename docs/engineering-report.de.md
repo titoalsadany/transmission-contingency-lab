@@ -49,7 +49,8 @@ Die Transformatorauslastung ist Scheinleistung geteilt durch Nennleistung. Damit
 ## Prüfungen
 
 - **Grundfall:** Die Knotenspannungen weichen höchstens 1,2 × 10⁻¹⁰ p.u. vom NEPLAN-Export ab. Der Export und die NEPLAN-Projektdateien sind nicht veröffentlicht. Bei den Klemmenwerten ist nur der gespeicherte Vergleich enthalten, nicht das Skript.
-- **Ausfall von T2_A in NEPLAN:** Die Werte habe ich im Diagramm abgelesen. Einen numerischen Export gibt es nicht.
+- **Ausfall von T2_A in NEPLAN:** Die Transformatorergebnisse für 250 und 400 MVA habe ich in [eine Tabelle](../results/neplan_t2_outage.csv) übernommen. Leistung und Strom weichen weniger als 0,001 kW und 0,0001 A von Python ab. Die Gesamtverluste betragen in beiden Programmen 3.284,95 kW und 2.613,89 kW.
+- **Auslastungsgrenzen in NEPLAN:** NEPLAN berechnet die Auslastung aus einem eigenen Grenzwert, nicht direkt aus der Nennleistung. Nach einer Änderung der Nennleistung übernehme ich die Grenzen mit „Get from Sr“ und rechne den Lastfluss neu.
 - **Alle anderen Fälle:** nur Python. Die Tests rechnen die 240 Verstärkungsfälle mit einem zweiten Löser ohne pandapower nach.
 
 ## Offene Punkte

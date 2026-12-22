@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import compare_mitigations
 import reinforcement_study
 import security_screen
-from network_model import LINES, TRANSFORMERS, build, solve
+from network_model import LINES, TRANSFORMERS, build, disconnect, solve
 
 BUSES = ["HV_A", "HV_B", "HV_C", "HV_D", "LV_A", "LV_B"]
 
@@ -107,6 +107,22 @@ class StudyTest(unittest.TestCase):
         solve(net)
         np.testing.assert_allclose(net.res_bus.vm_pu, recorded.neplan_vm_pu, atol=1e-8)
         np.testing.assert_allclose(net.res_bus.va_degree, recorded.neplan_angle_deg, atol=1e-6)
+
+    def test_t2_outage_matches_neplan_transformer_results(self):
+        neplan = pd.read_csv(ROOT / "results/neplan_t2_outage.csv")
+        for rating, rows in neplan.groupby("t1_a_mva"):
+            net = build(1.5, 200, {"T1_A": rating})
+            disconnect(net, "T2_A")
+            solve(net)
+            python = net.res_trafo.set_index(net.trafo.name)
+            for row in rows.itertuples():
+                side = "hv" if row.bus.startswith("HV") else "lv"
+                result = python.loc[row.transformer]
+                with self.subTest(rating=rating, transformer=row.transformer, side=side):
+                    self.assertLess(abs(result[f"p_{side}_mw"] * 1000 - row.p_kw), 1e-3)
+                    self.assertLess(abs(result[f"q_{side}_mvar"] * 1000 - row.q_kvar), 1e-3)
+                    self.assertLess(abs(result[f"i_{side}_ka"] * 1000 - row.i_a), 1e-4)
+                    self.assertLess(abs(result.pl_mw * 1000 - row.p_loss_kw), 1e-3)
 
 
 if __name__ == "__main__":

@@ -30,13 +30,15 @@ Meine Grenzen sind 0,95 bis 1,05 p.u. Spannung und höchstens 100 % Auslastung. 
 | Fall | NEPLAN | Python |
 |---|---|---|
 | Grundfall, alle Knotenspannungen und Klemmenwerte | Numerischer Export | Abweichung der Spannung höchstens 1,2 × 10⁻¹⁰ p.u. |
-| Spitzenlast, T2_A aus, Ausgangsnetz und 400 MVA | Im Diagramm abgelesen | Gerundet gleich |
+| Spitzenlast, T2_A aus, Ausgangsnetz und 400 MVA | [Transformatorergebnisse](results/neplan_t2_outage.csv) | Abweichung unter 0,001 kW und 0,0001 A |
 | Ausgangsnetz, 27 Ausfälle und 3 ungestörte Fälle | Nicht gerechnet | pandapower |
 | Verstärkungen, 240 Fälle | Nicht gerechnet | pandapower, geprüft mit einem zweiten Löser aus den Tests |
 
-Das NEPLAN-Modell mit abgeschaltetem T2_A und 400 MVA für T1_A:
+NEPLAN bei Spitzenlast ohne T2_A. Links: T1_A mit 250 MVA, überlastet und mit zu niedriger Spannung an LV_B. Rechts: T1_A mit 400 MVA.
 
-![NEPLAN-Modell](images/neplan-400mva-diagram.webp)
+<img src="images/neplan-t2-outage-250mva.webp" width="400" alt="NEPLAN, T1_A mit 250 MVA: 122,97 % Auslastung, 91,838 % Spannung"> <img src="images/neplan-t2-outage-400mva.webp" width="400" alt="NEPLAN, T1_A mit 400 MVA: 74,26 % Auslastung, 95,270 % Spannung">
+
+[Ganzer NEPLAN-Netzplan, Fall mit 400 MVA](images/neplan-400mva-diagram.webp)
 
 ## Berechnungen ausführen
 

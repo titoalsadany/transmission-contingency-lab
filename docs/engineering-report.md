@@ -49,7 +49,8 @@ Transformer loading is apparent power divided by rated power, which reproduces t
 ## Checks
 
 - **Base case:** bus voltages differ from the NEPLAN export by at most 1.2 × 10⁻¹⁰ pu. The export and the NEPLAN project files are not published. For the terminal values, only the saved comparison is included, not the script.
-- **T2_A outage in NEPLAN:** I read the values from the diagram and have no numerical export.
+- **T2_A outage in NEPLAN:** I copied the transformer results for the 250 and 400 MVA cases into [a table](../results/neplan_t2_outage.csv). Power and current match Python to within 0.001 kW and 0.0001 A. Total losses are 3,284.95 kW and 2,613.89 kW in both tools.
+- **Loading limits in NEPLAN:** NEPLAN calculates loading from a separate limit, not directly from the rated power. After changing a transformer's rating, I update its limits with "Get from Sr" and run the load flow again.
 - **All other cases:** Python only. The tests recalculate the 240 reinforcement cases with a second solver that does not use pandapower.
 
 ## Open points
