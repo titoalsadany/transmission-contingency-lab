@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#17332d" role="img" aria-label="Single-line diagram: four 380 kV buses, five lines, four 380/110 kV transformers, two 110 kV load buses">
+<rect width="900" height="560" fill="#fff"/>
+<g stroke="#125b50" stroke-width="3" fill="none">
+<path d="M250 90H650M250 270H650M250 90L650 270M650 90L250 270M650 90V270"/>
+<path d="M170 90H250M170 270H250"/>
+</g>
+<g stroke="#125b50" stroke-width="7"><path d="M250 65V115M650 65V115M250 245V295M650 245V295"/></g>
+<rect x="110" y="65" width="60" height="50" fill="#fff" stroke="#125b50" stroke-width="3"/><path d="M110 65l60 50M170 65l-60 50" stroke="#125b50" stroke-width="2"/>
+<circle cx="140" cy="270" r="30" fill="#fff" stroke="#125b50" stroke-width="3"/><text x="140" y="276" text-anchor="middle">G</text>
+<g font-weight="bold"><text x="250" y="52" text-anchor="middle">HV_A</text><text x="650" y="52" text-anchor="middle">HV_B</text><text x="250" y="322" text-anchor="middle">HV_C</text><text x="600" y="322" text-anchor="middle">HV_D</text></g>
+<text x="140" y="142" text-anchor="middle">380 kV grid</text><text x="140" y="326" text-anchor="middle">200 MW</text>
+<g font-size="15" fill="#4a5f5a"><text x="450" y="82" text-anchor="middle">L_AB 60 km</text><text x="450" y="292" text-anchor="middle">L_CD 60 km</text><text x="258" y="160">L_DA 80 km</text><text x="258" y="208">L_BC 80 km</text><text x="642" y="176" text-anchor="end">L_BD</text><text x="642" y="194" text-anchor="end">100 km</text></g>
+<g stroke="#125b50" stroke-width="3" fill="none">
+<path d="M650 90H810M720 90V368M810 90V368M720 432V480M810 432V480"/>
+<path d="M650 270V345H500M500 345V368M590 345V368M500 432V480M590 432V480"/>
+<g fill="#fff"><circle cx="500" cy="388" r="20"/><circle cx="500" cy="412" r="20"/><circle cx="590" cy="388" r="20"/><circle cx="590" cy="412" r="20"/><circle cx="720" cy="388" r="20"/><circle cx="720" cy="412" r="20"/></g>
+<g fill="#fff" stroke="#c4501b"><circle cx="810" cy="388" r="20"/><circle cx="810" cy="412" r="20"/></g>
+<path d="M785 375l50 50M835 375l-50 50" stroke="#c4501b" stroke-width="4"/>
+</g>
+<g stroke="#2b5fa8" stroke-width="7"><path d="M470 480H620M690 480H840"/></g>
+<g stroke="#2b5fa8" stroke-width="3" fill="#2b5fa8"><path d="M545 480V510M765 480V510"/><path d="M537 508h16l-8 14zM757 508h16l-8 14z"/></g>
+<g font-size="15"><text x="470" y="406" text-anchor="end">T3_B</text><text x="619" y="406">T4_B</text><text x="744" y="406">T1_A</text><text x="845" y="406">T2_A</text></g>
+<g font-weight="bold"><text x="460" y="486" text-anchor="end">LV_A</text><text x="850" y="486">LV_B</text></g>
+<text x="545" y="546" text-anchor="middle" font-size="15">225 MW, 75 Mvar</text><text x="765" y="546" text-anchor="middle" font-size="15">270 MW, 90 Mvar</text>
+<g font-size="15" fill="#4a5f5a"><text x="30" y="420">Green: 380 kV</text><text x="30" y="444">Blue: 110 kV</text><text x="30" y="468">Red cross: studied outage</text><text x="30" y="492">Loads shown at peak</text></g>
+</svg>
