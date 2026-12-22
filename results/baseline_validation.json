@@ -1,0 +1,17 @@
+{
+  "source_sha256": "74581f4955108270f7e8986d85dfdf5a8d5941e5616b8a2fb773c5b9cd70af06",
+  "source": "NEPLAN Excel export, base case",
+  "pandapower_version": "3.5.6",
+  "branch_terminal_max_absolute_errors": {
+    "P_MW": 1.7481070813119004e-08,
+    "Q_Mvar": 3.221289475163758e-07,
+    "I_kA": 1.8503766574529124e-10,
+    "loading_percent": 1.7334777169253357e-08
+  },
+  "max_voltage_error_pu": 1.1463729965299763e-10,
+  "max_angle_error_degree": 4.160264577279804e-09,
+  "neplan_total_active_loss_MW": 1.32917114469923,
+  "python_pi_total_active_loss_MW": 1.3291711737278433,
+  "voltage_target_pass": true,
+  "terminal_loading_target_pass": true
+}
