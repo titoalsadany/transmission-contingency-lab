@@ -1,0 +1,113 @@
+"""Run with: python -m unittest discover tests"""
+from pathlib import Path
+import sys
+import unittest
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import fsolve
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import compare_mitigations
+import reinforcement_study
+import security_screen
+from network_model import LINES, TRANSFORMERS, build, solve
+
+BUSES = ["HV_A", "HV_B", "HV_C", "HV_D", "LV_A", "LV_B"]
+
+
+def independent_load_flow(load, generation, ratings, tap, outage):
+    # nodal equations without pandapower, 100 MVA base
+    index = {name: i for i, name in enumerate(BUSES)}
+    z_base = 380**2 / 100
+    ratio = 1 + 0.0125 * tap
+    branches = {}  # from, to, series impedance, total shunt admittance, ratio
+    for name, a, b, km in LINES:
+        branches[name] = (index[a], index[b], (0.03 + 0.3j) * km / z_base,
+                          2j * np.pi * 50 * 12e-9 * km * z_base, 1.0)
+    for name, a, b in TRANSFORMERS:
+        rating = ratings.get(name, 250)
+        z = (0.004 + 1j * np.sqrt(0.14**2 - 0.004**2)) * 100 / rating
+        g = 0.1 / rating
+        branches[name] = (index[a], index[b], z,
+                          (g - 1j * np.sqrt(0.001**2 - g**2)) * rating / 100, ratio)
+    branches.pop(outage, None)
+
+    y_bus = np.zeros((6, 6), complex)
+    for a, b, z, shunt, n in branches.values():
+        y_bus[a, a] += (1 / z + shunt / 2) / n**2
+        y_bus[b, b] += 1 / z + shunt / 2
+        y_bus[a, b] -= 1 / z / n
+        y_bus[b, a] -= 1 / z / n
+    power = np.array([0, 0, generation, 0, -(150 + 50j) * load, -(180 + 60j) * load]) / 100
+
+    def mismatch(x):
+        v = np.r_[1, x[:5] + 1j * x[5:]]
+        error = (v * np.conj(y_bus @ v) - power)[1:]
+        return np.r_[error.real, error.imag]
+
+    x = fsolve(mismatch, np.r_[np.ones(5), np.zeros(5)], xtol=1e-12)
+    v = np.r_[1, x[:5] + 1j * x[5:]]
+    loading = 0
+    for name, (a, b, z, shunt, n) in branches.items():
+        if name.startswith("T"):
+            inner = v[a] / n
+            s_high = inner * np.conj((inner - v[b]) / z + shunt / 2 * inner)
+            s_low = v[b] * np.conj((v[b] - inner) / z + shunt / 2 * v[b])
+            loading = max(loading, 1e4 * max(abs(s_high), abs(s_low)) / ratings.get(name, 250))
+        else:
+            i_from = abs((v[a] - v[b]) / z + shunt / 2 * v[a])
+            i_to = abs((v[b] - v[a]) / z + shunt / 2 * v[b])
+            current_ka = max(i_from, i_to) * 100 / (np.sqrt(3) * 380)
+            loading = max(loading, 100 * current_ka / 1.5)
+    return abs(v).min(), abs(v).max(), loading
+
+
+class StudyTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.table = reinforcement_study.run()
+        cls.summary = reinforcement_study.summary(cls.table).set_index(["option", "scenario"])
+
+    def test_all_reinforcement_cases_match_independent_solver(self):
+        options = {name: (ratings, tap) for name, ratings, tap in reinforcement_study.OPTIONS}
+        scenarios = {name: (load, gen) for name, load, gen in reinforcement_study.SCENARIOS}
+        for row in self.table.itertuples():
+            with self.subTest(option=row.option, scenario=row.scenario, outage=row.outage):
+                low, high, loading = independent_load_flow(
+                    *scenarios[row.scenario], *options[row.option], row.outage)
+                self.assertAlmostEqual(row.min_voltage_pu, low, places=6)
+                self.assertAlmostEqual(row.max_voltage_pu, high, places=6)
+                self.assertAlmostEqual(row.max_loading_percent, loading, places=3)
+
+    def test_replacing_one_transformer_does_not_cover_its_own_outage(self):
+        case = self.table.query("option == 'T1_A_400' and scenario == 'peak' and outage == 'T1_A'")
+        self.assertFalse(case.screen_pass.item())
+        self.assertAlmostEqual(case.max_loading_percent.item(), 122.974, places=2)
+
+    def test_only_two_options_survive_every_case(self):
+        failed = self.summary.failed_outages.groupby("option").sum()
+        self.assertEqual(set(failed[failed == 0].index), {"all_315_tap_-2.5%", "all_400"})
+
+    def test_published_csv_files_match_the_code(self):
+        for name, table in {
+            "security_screen": security_screen.run(),
+            "mitigation_options": compare_mitigations.run(),
+            "reinforcement_cases": self.table,
+            "reinforcement_summary": self.summary.reset_index(),
+        }.items():
+            with self.subTest(file=name):
+                published = pd.read_csv(ROOT / f"results/{name}.csv")
+                pd.testing.assert_frame_equal(published, table, check_dtype=False, atol=1e-7, rtol=1e-7)
+
+    def test_base_case_matches_recorded_neplan_voltages(self):
+        recorded = pd.read_csv(ROOT / "results/baseline_voltage_comparison.csv")
+        net = build()
+        solve(net)
+        np.testing.assert_allclose(net.res_bus.vm_pu, recorded.neplan_vm_pu, atol=1e-8)
+        np.testing.assert_allclose(net.res_bus.va_degree, recorded.neplan_angle_deg, atol=1e-6)
+
+
+if __name__ == "__main__":
+    unittest.main()
