@@ -76,7 +76,6 @@ python -m unittest discover tests
 
 - The network is made up and I assumed all the equipment data. I did not look at costs.
 - The tap stays in one position. A real transformer would adjust it under load.
-- NEPLAN flags the voltage angle on every transformer, even at 2.3°. Python gives the same angles, so I think the limit in my NEPLAN project is set too low. I still have to check it.
 - No short circuit, protection or stability studies yet.
 
 I used AI help for the Python part.

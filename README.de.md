@@ -76,7 +76,6 @@ python -m unittest discover tests
 
 - Das Netz ist erfunden und alle Betriebsmitteldaten sind angenommen. Kosten habe ich nicht betrachtet.
 - Die Stufe bleibt in einer Stellung. Ein echter Transformator würde sie unter Last anpassen.
-- NEPLAN meldet den Spannungswinkel an jedem Transformator, auch bei 2,3°. Python liefert dieselben Winkel. Ich vermute, dass der Grenzwert in meinem NEPLAN-Projekt zu niedrig eingestellt ist, und muss das noch prüfen.
 - Kurzschluss, Schutz und Stabilität fehlen noch.
 
 Beim Python-Teil habe ich KI-Unterstützung genutzt.
