@@ -1,4 +1,4 @@
-"""Six reinforcement options against every single outage at four operating points."""
+"""Eight reinforcement options against every single outage at four operating points."""
 from pathlib import Path
 
 import pandas as pd
@@ -6,11 +6,13 @@ import pandas as pd
 from network_model import OUTAGES, build, disconnect, solve, summarise
 
 ALL = ["T1_A", "T2_A", "T3_B", "T4_B"]
-OPTIONS = [  # name, ratings, tap (-2 steps = -2.5 %)
+OPTIONS = [  # name, ratings, tap (one step = 1.25 %)
     ("original_4x250", {}, 0),
     ("T1_A_400", {"T1_A": 400}, 0),
     ("T1_A_and_T2_A_400", {"T1_A": 400, "T2_A": 400}, 0),
     ("all_315", dict.fromkeys(ALL, 315), 0),
+    ("LV_B_315_tap_-1.25%", {"T1_A": 315, "T2_A": 315}, -1),
+    ("all_315_tap_-1.25%", dict.fromkeys(ALL, 315), -1),
     ("all_315_tap_-2.5%", dict.fromkeys(ALL, 315), -2),
     ("all_400", dict.fromkeys(ALL, 400), 0),
 ]
