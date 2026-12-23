@@ -12,7 +12,7 @@ So I went through every single outage, one by one, until I had something that ho
 
 ## What I found
 
-I allowed 95 to 105% voltage and at most 100% loading. The table shows the worst values at peak load:
+I allowed 95 to 105% voltage and at most 100% loading. These are the worst values at peak load:
 
 | Transformers | Failed outages | Lowest voltage | Highest loading |
 |---|---:|---:|---:|
@@ -20,33 +20,41 @@ I allowed 95 to 105% voltage and at most 100% loading. The table shows the worst
 | T1_A replaced by 400 MVA | 3 of 9 | 91.84% | 122.97% |
 | T1_A and T2_A replaced by 400 MVA | 2 of 9 | 93.60% | 100.79% |
 | 4 × 315 MVA | 3 of 9 | 93.84% | 95.65% |
-| **4 × 315 MVA, tap at −2.5%** | **0 of 9** | **96.61%** | **95.32%** |
-| **4 × 400 MVA** | **0 of 9** | **95.30%** | **74.25%** |
+| **4 × 315 MVA, tap at −1.25%** | **0 of 9** | **95.21%** | **95.49%** |
+| 4 × 315 MVA, tap at −2.5% | 0 of 9 | 96.61% | 95.32% |
+| 4 × 400 MVA | 0 of 9 | 95.30% | 74.25% |
 
-The tap makes the difference. With 315 MVA the loading is fine but the voltage is too low, and moving the tap by 2.5% fixes it. So I don't need 400 MVA units.
+With 315 MVA the loading is fine but the voltage is too low. One tap step fixes that, so I don't need 400 MVA units.
 
-Both solutions also hold at base load, high generation and low load. It gets tight though: with 315 MVA the voltage goes up to 104.95% at low load.
+First I had the tap at −2.5%. That also works, but at low load the voltage goes up to 104.95%, almost at the limit. With −1.25% it stays between 95.21 and 103.61%, so I would take that one.
+
+## Can the tap changer do it alone?
+
+A real transformer moves its tap under load, so I tried that too. In the original network the voltage comes back to 99%, but T1_A is still at 121%. So no, the bigger transformers are still needed.
+
+## Short circuit
+
+Bigger transformers also mean more short-circuit current. I calculated it for a three-phase fault at the 110 kV buses:
+
+| Transformers | LV_A | LV_B |
+|---|---:|---:|
+| 4 × 250 MVA | 13.6 kA | 14.0 kA |
+| 4 × 315 MVA | 15.7 kA | 16.2 kA |
+| 4 × 400 MVA | 17.9 kA | 18.6 kA |
+
+That is another reason for 315 MVA instead of 400. I assumed 20,000 MVA short-circuit power for the 380 kV grid and left out the generator at HV_C, so the real values would be a bit higher.
 
 ## NEPLAN and Python
 
-I ran the T2_A outage in NEPLAN for four versions of the network and compared the results with pandapower. For all the other outages I used Python, because clicking through 240 cases by hand would take forever.
+The most important cases are calculated in NEPLAN and in Python, and the results are the same: the loss of T2_A for five versions of the network, the loss of L_AB at low load, and all short circuits. The rest is only Python, because clicking through 320 cases by hand would take forever.
 
-| Case | NEPLAN | Python |
-|---|---|---|
-| Base case, all bus voltages and branch terminals | Excel export | Same voltages |
-| Peak load, T2_A out: original, T1_A at 400 MVA, and both solutions | [Results](results/neplan_t2_outage.csv) | Same results, less than 0.001 kW apart |
-| Original network, 27 outage and 3 intact cases | Not run | pandapower |
-| Reinforcement options, 240 cases | Only the T2_A cases above | pandapower, checked against a second solver in the tests |
+T2_A out at peak load, with the original 250 MVA and with 4 × 315 MVA:
 
-T2_A out at peak load. On the left T1_A has 250 MVA and is overloaded, on the right it has 400 MVA:
+<img src="images/neplan-t2-outage-250mva.webp" width="380" alt="NEPLAN result with 250 MVA"> <img src="images/neplan-t2-outage-4x315mva-tap-1.25.webp" width="380" alt="NEPLAN result with 4 × 315 MVA">
 
-<img src="images/neplan-t2-outage-250mva.webp" width="400" alt="NEPLAN, T1_A at 250 MVA: 122.97% loading, 91.838% voltage"> <img src="images/neplan-t2-outage-400mva.webp" width="400" alt="NEPLAN, T1_A at 400 MVA: 74.26% loading, 95.270% voltage">
+The low-load case:
 
-The same outage with my two solutions, 4 × 315 MVA with the tap at −2.5% and 4 × 400 MVA:
-
-<img src="images/neplan-t2-outage-4x315mva-tap.webp" width="400" alt="NEPLAN, 4 × 315 MVA with tap at −2.5%: 95.32% loading, 96.609% voltage"> <img src="images/neplan-t2-outage-4x400mva.webp" width="400" alt="NEPLAN, 4 × 400 MVA: 74.25% loading, 95.305% voltage">
-
-[Full NEPLAN diagram, T1_A at 400 MVA](images/neplan-400mva-diagram.webp)
+<img src="images/neplan-lab-outage-low-load.webp" width="700" alt="NEPLAN result at low load with L_AB out">
 
 ## Run it
 
@@ -57,25 +65,16 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python src/security_screen.py
-python src/compare_mitigations.py
 python src/reinforcement_study.py
+python src/tap_changer.py
+python src/short_circuit.py
 python -m unittest discover tests
 ```
 
-## Files
-
-- [Engineering report](docs/engineering-report.md)
-- [Network model](src/network_model.py) and [reinforcement study](src/reinforcement_study.py)
-- [Reinforcement summary](results/reinforcement_summary.csv) and [all 240 cases](results/reinforcement_cases.csv)
-- [Original network, 30 cases](results/security_screen.csv)
-- [Options for the T2_A outage](results/mitigation_options.csv)
-- [Excel workbook in German](results/Transmission-Contingency-Lab-Ergebnisse-DE.xlsx)
+More details are in the [report](docs/engineering-report.md). All numbers are in [results](results), and there is an [Excel file in German](results/Transmission-Contingency-Lab-Ergebnisse-DE.xlsx).
 
 ## What is missing
 
-- The network is made up and I assumed all the equipment data. I did not look at costs.
-- The tap stays in one position. A real transformer would adjust it under load.
-- No short circuit, protection or stability studies yet.
+The network is made up and I assumed all the equipment data. I did not look at costs, protection or stability.
 
-I used AI help for the Python part.
+I built the network in NEPLAN myself. For the Python part and the newest NEPLAN runs I used AI help.
