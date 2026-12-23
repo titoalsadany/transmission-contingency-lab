@@ -49,13 +49,22 @@ Die Transformatorauslastung ist Scheinleistung geteilt durch Nennleistung. Damit
 ## Prüfungen
 
 - **Grundfall:** Die Knotenspannungen weichen höchstens 1,2 × 10⁻¹⁰ p.u. vom NEPLAN-Export ab. Der Export und die NEPLAN-Projektdateien sind nicht veröffentlicht. Bei den Klemmenwerten ist nur der gespeicherte Vergleich enthalten, nicht das Skript.
-- **Ausfall von T2_A in NEPLAN:** Die Transformatorergebnisse für 250 und 400 MVA habe ich in [eine Tabelle](../results/neplan_t2_outage.csv) übernommen. Leistung und Strom weichen weniger als 0,001 kW und 0,0001 A von Python ab. Die Gesamtverluste betragen in beiden Programmen 3.284,95 kW und 2.613,89 kW.
+- **Ausfall von T2_A in NEPLAN:** Ich habe vier Fälle bei Spitzenlast gerechnet. Leistung und Strom [in den Ergebnissen](../results/neplan_t2_outage.csv) weichen weniger als 0,001 kW und 0,0001 A von Python ab. Bei den beiden Lösungen habe ich auch alle Leitungen und [Knotenspannungen](../results/neplan_t2_outage_voltages.csv) verglichen.
+
+  | Fall | Spannung LV_B | Auslastung T1_A | Gesamtverluste | Winkel an T1_A |
+  |---|---:|---:|---:|---:|
+  | Ausgangsnetz, 4 × 250 MVA | 91,838 % | 122,97 % | 3.284,95 kW | 9,464° |
+  | T1_A mit 400 MVA | 95,270 % | 74,26 % | 2.613,89 kW | 5,67° |
+  | 4 × 315 MVA, Stufe −2,5 % | 96,609 % | 95,32 % | 2.720,93 kW | 6,936° |
+  | 4 × 400 MVA | 95,305 % | 74,25 % | 2.424,22 kW | 5,670° |
+
+- **Stufenstellung:** NEPLAN rechnet mit einer Stufe von 2,5 % in Stellung −1, Python mit zwei Stufen von 1,25 %. Das Übersetzungsverhältnis ist gleich.
 - **Auslastungsgrenzen in NEPLAN:** NEPLAN berechnet die Auslastung aus einem eigenen Grenzwert, nicht direkt aus der Nennleistung. Nach einer Änderung der Nennleistung übernehme ich die Grenzen mit „Get from Sr“ und rechne den Lastfluss neu.
 - **Alle anderen Fälle:** nur Python. Die Tests rechnen die 240 Verstärkungsfälle mit einem zweiten Löser ohne pandapower nach.
 
 ## Offene Punkte
 
-- NEPLAN zeigte Winkelwarnungen an den Transformatoren. Die Ursache habe ich noch nicht gefunden.
-- Die beiden erfolgreichen Varianten möchte ich noch in NEPLAN rechnen.
+- NEPLAN führt jeden Transformator unter „Elements with delta angle violation“ auf. Die Werte sind der Spannungswinkel zwischen der 380- und der 110-kV-Seite, und Python liefert dieselben. Dieser Winkel ist normal: Er wächst mit der Wirkleistung und der Transformatorreaktanz und ist deshalb bei größeren Einheiten kleiner. Selbst 2,291° werden gemeldet, der Grenzwert muss also darunter liegen. Die Einstellung muss ich noch prüfen.
+- Für die beiden Lösungen deckt NEPLAN nur den Ausfall von T2_A bei Spitzenlast ab. Die anderen Ausfälle und Betriebspunkte stammen aus Python.
 - Ein automatischer Stufensteller wäre der nächste Schritt für das Modell.
 - Kurzschluss, Schutz, dynamische Stabilität und Kosten habe ich nicht untersucht.

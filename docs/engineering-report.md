@@ -49,13 +49,22 @@ Transformer loading is apparent power divided by rated power, which reproduces t
 ## Checks
 
 - **Base case:** bus voltages differ from the NEPLAN export by at most 1.2 × 10⁻¹⁰ pu. The export and the NEPLAN project files are not published. For the terminal values, only the saved comparison is included, not the script.
-- **T2_A outage in NEPLAN:** I copied the transformer results for the 250 and 400 MVA cases into [a table](../results/neplan_t2_outage.csv). Power and current match Python to within 0.001 kW and 0.0001 A. Total losses are 3,284.95 kW and 2,613.89 kW in both tools.
+- **T2_A outage in NEPLAN:** I ran four cases at peak load. Power and current [in the results](../results/neplan_t2_outage.csv) match Python to within 0.001 kW and 0.0001 A. For the two solutions I also compared all lines and [bus voltages](../results/neplan_t2_outage_voltages.csv).
+
+  | Case | LV_B voltage | T1_A loading | Total losses | Angle across T1_A |
+  |---|---:|---:|---:|---:|
+  | Original, 4 × 250 MVA | 91.838% | 122.97% | 3,284.95 kW | 9.464° |
+  | T1_A at 400 MVA | 95.270% | 74.26% | 2,613.89 kW | 5.67° |
+  | 4 × 315 MVA, tap at −2.5% | 96.609% | 95.32% | 2,720.93 kW | 6.936° |
+  | 4 × 400 MVA | 95.305% | 74.25% | 2,424.22 kW | 5.670° |
+
+- **Tap setting:** NEPLAN uses one step of 2.5% at position −1, Python two steps of 1.25%. Both give the same ratio.
 - **Loading limits in NEPLAN:** NEPLAN calculates loading from a separate limit, not directly from the rated power. After changing a transformer's rating, I update its limits with "Get from Sr" and run the load flow again.
 - **All other cases:** Python only. The tests recalculate the 240 reinforcement cases with a second solver that does not use pandapower.
 
 ## Open points
 
-- NEPLAN showed transformer angle warnings. I have not found the cause yet.
-- I still want to run the two passing options in NEPLAN.
+- NEPLAN lists every transformer under "Elements with delta angle violation". The values are the voltage angle between the 380 and 110 kV sides, and Python gives the same ones. This angle is normal: it grows with the active power and the transformer reactance, so larger units have a smaller one. Even 2.291° is flagged, so the limit must be set below that. I still need to check the setting.
+- For the two solutions, NEPLAN covers only the loss of T2_A at peak load. The other outages and operating points come from Python.
 - An automatic tap changer would be the next step for the model.
 - I did not look at short circuits, protection, dynamic stability or cost.

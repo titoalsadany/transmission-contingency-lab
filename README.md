@@ -30,15 +30,19 @@ My limits are voltage 0.95 to 1.05 pu and loading at most 100%. These are the wo
 | Case | NEPLAN | Python |
 |---|---|---|
 | Base case, all bus voltages and branch terminals | Numerical export | Agrees to 1.2 × 10⁻¹⁰ pu voltage |
-| Peak load, T2_A out, original and 400 MVA | [Transformer results](results/neplan_t2_outage.csv) | Agrees to within 0.001 kW and 0.0001 A |
+| Peak load, T2_A out: original, T1_A at 400 MVA, and both solutions | [Results](results/neplan_t2_outage.csv) | Agrees to within 0.001 kW and 0.0001 A |
 | Original network, 27 outage and 3 intact cases | Not run | pandapower |
-| Reinforcement options, 240 cases | Not run | pandapower, checked against a second solver in the tests |
+| Reinforcement options, 240 cases | Only the T2_A cases above | pandapower, checked against a second solver in the tests |
 
 NEPLAN with T2_A out at peak load. Left: T1_A at 250 MVA, overloaded and with low voltage at LV_B. Right: T1_A at 400 MVA.
 
 <img src="images/neplan-t2-outage-250mva.webp" width="400" alt="NEPLAN, T1_A at 250 MVA: 122.97% loading, 91.838% voltage"> <img src="images/neplan-t2-outage-400mva.webp" width="400" alt="NEPLAN, T1_A at 400 MVA: 74.26% loading, 95.270% voltage">
 
-[Full NEPLAN diagram, 400 MVA case](images/neplan-400mva-diagram.webp)
+The two solutions for the same outage. Left: 4 × 315 MVA with the tap at −2.5%. Right: 4 × 400 MVA.
+
+<img src="images/neplan-t2-outage-4x315mva-tap.webp" width="400" alt="NEPLAN, 4 × 315 MVA with tap at −2.5%: 95.32% loading, 96.609% voltage"> <img src="images/neplan-t2-outage-4x400mva.webp" width="400" alt="NEPLAN, 4 × 400 MVA: 74.25% loading, 95.305% voltage">
+
+[Full NEPLAN diagram, T1_A at 400 MVA](images/neplan-400mva-diagram.webp)
 
 ## Run it
 
@@ -68,7 +72,8 @@ python -m unittest discover tests
 
 - I made up the network and assumed all equipment data. I did not compare costs.
 - The tap stays in one position for every load level. I did not model an automatic tap changer.
-- NEPLAN showed angle warnings on the transformers. I have not found the cause yet.
+- NEPLAN flags the voltage angle across every transformer, even at 2.3°. The angles are the same in Python, so I think the limit in NEPLAN is set very low. I still need to check that setting.
+- In NEPLAN I ran only the loss of T2_A for the two solutions. The other outages come from Python.
 - I did not look at short circuits, protection or dynamic stability.
 
 I used AI help for the Python simulation.

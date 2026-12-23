@@ -30,15 +30,19 @@ Meine Grenzen sind 0,95 bis 1,05 p.u. Spannung und höchstens 100 % Auslastung. 
 | Fall | NEPLAN | Python |
 |---|---|---|
 | Grundfall, alle Knotenspannungen und Klemmenwerte | Numerischer Export | Abweichung der Spannung höchstens 1,2 × 10⁻¹⁰ p.u. |
-| Spitzenlast, T2_A aus, Ausgangsnetz und 400 MVA | [Transformatorergebnisse](results/neplan_t2_outage.csv) | Abweichung unter 0,001 kW und 0,0001 A |
+| Spitzenlast, T2_A aus: Ausgangsnetz, T1_A mit 400 MVA und beide Lösungen | [Ergebnisse](results/neplan_t2_outage.csv) | Abweichung unter 0,001 kW und 0,0001 A |
 | Ausgangsnetz, 27 Ausfälle und 3 ungestörte Fälle | Nicht gerechnet | pandapower |
-| Verstärkungen, 240 Fälle | Nicht gerechnet | pandapower, geprüft mit einem zweiten Löser aus den Tests |
+| Verstärkungen, 240 Fälle | Nur die Fälle mit T2_A oben | pandapower, geprüft mit einem zweiten Löser aus den Tests |
 
 NEPLAN bei Spitzenlast ohne T2_A. Links: T1_A mit 250 MVA, überlastet und mit zu niedriger Spannung an LV_B. Rechts: T1_A mit 400 MVA.
 
 <img src="images/neplan-t2-outage-250mva.webp" width="400" alt="NEPLAN, T1_A mit 250 MVA: 122,97 % Auslastung, 91,838 % Spannung"> <img src="images/neplan-t2-outage-400mva.webp" width="400" alt="NEPLAN, T1_A mit 400 MVA: 74,26 % Auslastung, 95,270 % Spannung">
 
-[Ganzer NEPLAN-Netzplan, Fall mit 400 MVA](images/neplan-400mva-diagram.webp)
+Die beiden Lösungen beim selben Ausfall. Links: 4 × 315 MVA mit Stufe −2,5 %. Rechts: 4 × 400 MVA.
+
+<img src="images/neplan-t2-outage-4x315mva-tap.webp" width="400" alt="NEPLAN, 4 × 315 MVA mit Stufe −2,5 %: 95,32 % Auslastung, 96,609 % Spannung"> <img src="images/neplan-t2-outage-4x400mva.webp" width="400" alt="NEPLAN, 4 × 400 MVA: 74,25 % Auslastung, 95,305 % Spannung">
+
+[Ganzer NEPLAN-Netzplan, T1_A mit 400 MVA](images/neplan-400mva-diagram.webp)
 
 ## Berechnungen ausführen
 
@@ -68,7 +72,8 @@ python -m unittest discover tests
 
 - Das Netz ist erfunden und alle Betriebsmitteldaten sind angenommen. Kosten habe ich nicht verglichen.
 - Die Stufe steht für alle Lastfälle fest. Einen automatischen Stufensteller habe ich nicht modelliert.
-- NEPLAN zeigte Winkelwarnungen an den Transformatoren. Die Ursache habe ich noch nicht gefunden.
+- NEPLAN meldet den Spannungswinkel an jedem Transformator, auch bei nur 2,3°. Python liefert dieselben Winkel. Ich vermute deshalb, dass der Grenzwert in NEPLAN sehr niedrig eingestellt ist. Das muss ich noch prüfen.
+- In NEPLAN habe ich für die beiden Lösungen nur den Ausfall von T2_A gerechnet. Die anderen Ausfälle stammen aus Python.
 - Kurzschluss, Schutz und dynamische Stabilität habe ich nicht untersucht.
 
 Bei der Python-Simulation habe ich KI-Unterstützung genutzt.
